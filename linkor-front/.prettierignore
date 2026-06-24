@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+
+# Expo / build outputs
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# native
+/ios
+/android
+
+# lockfiles & generated
+package-lock.json
+*.tsbuildinfo

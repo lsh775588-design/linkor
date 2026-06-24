@@ -1,0 +1,47 @@
+name: Linkor front CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 소스 코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Node.js 20 설치 + npm 캐시 활성화
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      # lockfile 기반으로 의존성 설치
+      - name: Install dependencies
+        run: npm ci
+
+      # TypeScript 타입 에러 검사
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      # ESLint 코드 품질 검사
+      - name: Run ESLint
+        run: npm run lint
+
+      # Prettier 포맷 검사
+      - name: Run Prettier check
+        run: npm run format:check
+
+      # Expo 설정 점검 (실패해도 CI 전체를 중단하지 않음)
+      - name: Run Expo Doctor
+        run: npx expo-doctor
+        env:
+          EXPO_NO_TELEMETRY: 1
+          EXPO_NO_INTERACTIVE: 1
+        continue-on-error: true
